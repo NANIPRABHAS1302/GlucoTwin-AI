@@ -1,0 +1,111 @@
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.secret
+*.pem
+*.key
+.streamlit/auth_config.yaml
+
+# Local databases and runtime data
+*.db
+*.sqlite
+*.sqlite3
+/data/
+logs/
+
+# Backups and AI-agent working files
+.backups/
+.gemini/
+.agent/
+.agents/
+.gsd/
+
+# Frontend dependencies and build artifacts
+frontend-template/node_modules/
+frontend-template/dist/
+frontend-template/.vite/
+
+# Local caches and temporary files
+.cache/
+tmp/
+temp/
+*.log
+
+# Sensitive patient-linked or generated outputs
+*patient*linked*
+*patient_linked*
+*oof_predictions*
+
+# --- GlucoTwin AI repository hygiene ---
+
+# Python environments, caches, and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets and local authentication configuration
+.env
+.env.*
+!.env.example
+*.secret
+*.pem
+*.key
+.streamlit/auth_config.yaml
+
+# Local databases, patient data, and runtime outputs
+*.db
+*.sqlite
+*.sqlite3
+/data/
+logs/
+
+# Downloaded datasets and cloned third-party repositories
+diabetes_datasets/
+external_datasets/
+Glucose-ML-Project-main/
+synthea-master/
+secure-rbac-authentication-system-main/
+external_templates/
+
+# Agent working files and backups
+.backups/
+.gemini/
+.agent/
+.agents/
+.gsd/
+
+# Frontend dependencies and build outputs
+frontend-template/node_modules/
+frontend-template/dist/
+frontend-template/.vite/
+
+# Temporary files and logs
+.cache/
+tmp/
+temp/
+*.log
+
+# Patient-linked evaluation outputs
+*patient*linked*
+*patient_linked*
+*oof_predictions*
+
+# Generated repository inventory
+reports/project_file_inventory.txt
+
+# Local backup files
+app/*.backup_*
