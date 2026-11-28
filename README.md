@@ -241,3 +241,62 @@ Contributions that improve reproducibility, testing, data provenance, security, 
 ## License
 
 The frontend template contains an MIT license. The licensing terms for the GlucoTwin AI project as a whole should be explicitly established by the project maintainer before distributing the complete repository under a single license.
+
+---
+
+<!-- ARCHITECTURE:START -->
+## System Architecture
+
+<p align="center">
+  <img src="docs/architecture.svg" width="100%" alt="Advanced System Architecture" />
+</p>
+
+<details>
+<summary><strong>Developer Deep-Dive: Data Contracts &amp; Mermaid Spec</strong></summary>
+
+```mermaid
+flowchart LR
+  subgraph client["Client & Ingestion"]
+    streamlit_ui["Streamlit Digital Twin UI<br/>[Streamlit · Plotly]<br/>Patient Twin Controls"]
+    shanghai_ingest[("Shanghai T2DM Ingestion<br/>[Pandas · CGM ETL]<br/>112,462 CGM Readings")]
+  end
+  subgraph features["Feature Engineering"]
+    feature_store["Rolling Glycemic Feature Store<br/>[Pandas · NumPy]<br/>Lags · Velocity · Circadian"]
+  end
+  subgraph compute["Predictive Twin Engine"]
+    lgbm_engine{"LightGBM Predictive Twin Engine<br/>[LightGBM · PyTorch]<br/>60m & 120m Horizons"}
+  end
+  subgraph output["Forecast & Safety Alerts"]
+    forecast_curve[("Glucose Forecast Curve<br/>[Plotly · Streamlit]<br/>60 / 120-Min Trajectory")]
+    glycemic_alert["Hypo / Hyperglycemia Crimson Alert<br/>[Threshold Guard]<br/><70 or >180 mg/dL"]
+  end
+  streamlit_ui -->|"Horizon Cfg"| feature_store
+  shanghai_ingest -->|"112,462 Rows"| feature_store
+  feature_store -->|"Feature Tensor"| lgbm_engine
+  lgbm_engine -->|"60/120m Curve"| forecast_curve
+  lgbm_engine -.->|"Threshold Breach"| glycemic_alert
+  classDef data fill:#3B1F06,stroke:#F59E0B,color:#F8FAFC;
+  classDef process fill:#13203A,stroke:#38BDF8,color:#F8FAFC;
+  classDef decision fill:#1E1B4B,stroke:#818CF8,color:#F8FAFC;
+  classDef error fill:#3F0A0A,stroke:#FF2A2A,color:#F8FAFC;
+  classDef output fill:#042F2E,stroke:#10B981,color:#F8FAFC;
+  classDef start fill:#064E3B,stroke:#10B981,color:#F8FAFC;
+  class streamlit_ui start;
+  class shanghai_ingest data;
+  class feature_store process;
+  class lgbm_engine decision;
+  class forecast_curve output;
+  class glycemic_alert error;
+```
+
+| Layer | Component | Input → Output | Failure / Fallback |
+| :--- | :--- | :--- | :--- |
+| Client & Ingestion | **Streamlit Digital Twin UI** (`Streamlit · Plotly`) | Patient ID & horizon → Inference request | Loads bundled sample CGM trace when no file uploaded |
+| Client & Ingestion | **Shanghai T2DM Ingestion** (`Pandas · CGM ETL`) | Raw CGM CSV/Excel → Uniform 15-min series | Interpolates short sensor dropouts (<30 min) and flags long gaps |
+| Feature Engineering | **Rolling Glycemic Feature Store** (`Pandas · NumPy`) | Cleaned CGM series → Feature matrix (X) | Masks cold-start horizon rows until minimum lag window fills |
+| Predictive Twin Engine | **LightGBM Predictive Twin Engine** (`LightGBM · PyTorch`) | Feature matrix → Multi-horizon mg/dL forecasts | Falls back to baseline persistence trend if model artifact missing |
+| Forecast & Safety Alerts | **Glucose Forecast Curve** (`Plotly · Streamlit`) | Forecast vector → Interactive trajectory chart | Displays tabular forecast values if chart canvas fails |
+| Forecast & Safety Alerts | **Hypo / Hyperglycemia Crimson Alert** (`Threshold Guard`) | Forecast bounds → Excursion risk alert | Explicit non-clinical decision-support prototype disclaimer |
+
+</details>
+<!-- ARCHITECTURE:END -->
